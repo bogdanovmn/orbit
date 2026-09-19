@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.5.xsd">
+
+    <changeSet id="001" author="bogdanovmn">
+        <sql>
+            CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+            CREATE TABLE gpx_file (
+                id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id uuid NOT NULL,
+                file_name varchar(255) NOT NULL,
+                track_name varchar(255),
+                content bytea NOT NULL,
+                start_time timestamp,
+                distance_m double precision,
+                ascent_m double precision,
+                descent_m double precision,
+                duration_sec integer,
+                points_count integer,
+                map_points jsonb NOT NULL,
+                created_at timestamp NOT NULL DEFAULT now()
+            );
+
+            CREATE INDEX gpx_file_user_id_idx ON gpx_file (user_id);
+
+            CREATE TABLE fit_file (
+                id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id uuid NOT NULL,
+                file_name varchar(255) NOT NULL,
+                content bytea NOT NULL,
+                sport varchar(64),
+                sub_sport varchar(64),
+                start_time timestamp,
+                distance_m double precision,
+                total_elapsed_sec integer,
+                total_timer_sec integer,
+                avg_heart_rate smallint,
+                max_heart_rate smallint,
+                avg_speed_kmh double precision,
+                max_speed_kmh double precision,
+                total_ascent_m integer,
+                total_descent_m integer,
+                calories integer,
+                laps jsonb NOT NULL,
+                series jsonb NOT NULL,
+                created_at timestamp NOT NULL DEFAULT now()
+            );
+
+            CREATE INDEX fit_file_user_id_idx ON fit_file (user_id);
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

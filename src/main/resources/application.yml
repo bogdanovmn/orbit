@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: orbit
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orbit
+    username: root
+    password: '123'
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 3
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+security.roles.application-id-prefix: orbit
+
+server:
+  port: 8080
+
+jwt:
+  public-key-path:
