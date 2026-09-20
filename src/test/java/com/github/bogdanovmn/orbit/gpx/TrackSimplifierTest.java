@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TrackSimplifierTest {
 
-    private static final int MAX_MAP_POINTS = 50;
+    private static final int MAX_MAP_POINTS = 20;
 
     @Test
     void keepsAllPointsWhenAlreadyCompact() {
@@ -41,12 +41,18 @@ class TrackSimplifierTest {
     }
 
     @Test
-    void keepsManyPointsOnWindingTrackWithinLimit() {
+    void keepsManyPointsOnTrackWithBigTurnsWithinLimit() {
         List<TrackPoint> source = new ArrayList<>(2000);
-        for (int i = 0; i < 2000; i++) {
-            double lat = 55.0 + i * 0.00001 + Math.sin(i / 20.0) * 0.0005;
-            double lon = 37.0 + i * 0.00002 + Math.cos(i / 15.0) * 0.0004;
-            source.add(new TrackPoint(lat, lon, null, null));
+        double lat = 55.0;
+        double lon = 37.0;
+        for (int leg = 0; leg < 7; leg++) {
+            int steps = 50;
+            for (int i = 0; i < steps; i++) {
+                boolean goEast = leg % 2 == 0;
+                lat += 0.001 * (goEast ? 1 : 0);
+                lon += 0.001 * (goEast ? 0 : 1);
+                source.add(new TrackPoint(lat, lon, null, null));
+            }
         }
 
         List<MapPoint> result = new TrackSimplifier().simplify(source, MAX_MAP_POINTS);
@@ -55,8 +61,8 @@ class TrackSimplifierTest {
         assertThat(result.size()).isGreaterThan(2);
         assertThat(result.get(0).getLatitude()).isEqualTo(source.get(0).getLatitude());
         assertThat(result.get(0).getLongitude()).isEqualTo(source.get(0).getLongitude());
-        assertThat(result.get(result.size() - 1).getLatitude()).isEqualTo(source.get(1999).getLatitude());
-        assertThat(result.get(result.size() - 1).getLongitude()).isEqualTo(source.get(1999).getLongitude());
+        assertThat(result.get(result.size() - 1).getLatitude()).isEqualTo(source.get(source.size() - 1).getLatitude());
+        assertThat(result.get(result.size() - 1).getLongitude()).isEqualTo(source.get(source.size() - 1).getLongitude());
     }
 
     @Test

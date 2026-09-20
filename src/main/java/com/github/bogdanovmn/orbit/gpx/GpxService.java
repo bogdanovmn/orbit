@@ -18,7 +18,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 class GpxService {
 
-    private static final int MAX_MAP_POINTS = 50;
+    private static final int MAX_MAP_POINTS = 20;
 
     private final GpxRepository gpxRepository;
 
