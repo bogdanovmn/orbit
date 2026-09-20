@@ -9,6 +9,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TrackSimplifierTest {
 
+    private static final int MAX_MAP_POINTS = 50;
+
     @Test
     void keepsAllPointsWhenAlreadyCompact() {
         List<TrackPoint> source = List.of(
@@ -16,7 +18,7 @@ class TrackSimplifierTest {
             new TrackPoint(55.001, 37.001, null, null)
         );
 
-        List<MapPoint> result = new TrackSimplifier().simplify(source, 150);
+        List<MapPoint> result = new TrackSimplifier().simplify(source, MAX_MAP_POINTS);
 
         assertThat(result).hasSize(2);
         assertThat(result.get(1).getLatitude()).isEqualTo(55.001);
@@ -29,9 +31,9 @@ class TrackSimplifierTest {
             source.add(new TrackPoint(55.0 + i * 0.00001, 37.0 + i * 0.00001, null, null));
         }
 
-        List<MapPoint> result = new TrackSimplifier().simplify(source, 150);
+        List<MapPoint> result = new TrackSimplifier().simplify(source, MAX_MAP_POINTS);
 
-        assertThat(result.size()).isLessThanOrEqualTo(150);
+        assertThat(result.size()).isLessThanOrEqualTo(MAX_MAP_POINTS);
         assertThat(result.get(0).getLatitude()).isEqualTo(55.0);
         boolean last =
             Math.abs(result.get(result.size() - 1).getLatitude() - 55.00999) < 0.0000001;
@@ -39,8 +41,27 @@ class TrackSimplifierTest {
     }
 
     @Test
+    void keepsManyPointsOnWindingTrackWithinLimit() {
+        List<TrackPoint> source = new ArrayList<>(2000);
+        for (int i = 0; i < 2000; i++) {
+            double lat = 55.0 + i * 0.00001 + Math.sin(i / 20.0) * 0.0005;
+            double lon = 37.0 + i * 0.00002 + Math.cos(i / 15.0) * 0.0004;
+            source.add(new TrackPoint(lat, lon, null, null));
+        }
+
+        List<MapPoint> result = new TrackSimplifier().simplify(source, MAX_MAP_POINTS);
+
+        assertThat(result.size()).isLessThanOrEqualTo(MAX_MAP_POINTS);
+        assertThat(result.size()).isGreaterThan(2);
+        assertThat(result.get(0).getLatitude()).isEqualTo(source.get(0).getLatitude());
+        assertThat(result.get(0).getLongitude()).isEqualTo(source.get(0).getLongitude());
+        assertThat(result.get(result.size() - 1).getLatitude()).isEqualTo(source.get(1999).getLatitude());
+        assertThat(result.get(result.size() - 1).getLongitude()).isEqualTo(source.get(1999).getLongitude());
+    }
+
+    @Test
     void emptyInputProducesEmptyResult() {
-        List<MapPoint> result = new TrackSimplifier().simplify(List.of(), 150);
+        List<MapPoint> result = new TrackSimplifier().simplify(List.of(), MAX_MAP_POINTS);
         assertThat(result).isEmpty();
     }
 }

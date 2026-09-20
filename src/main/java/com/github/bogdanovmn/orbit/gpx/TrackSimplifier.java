@@ -24,7 +24,7 @@ class TrackSimplifier {
         keep[plane.length - 1] = true;
 
         double toleranceM = 0.5;
-        int keptCount = 2;
+        int keptCount = plane.length;
         while (keptCount > maxPoints && toleranceM <= 10_000) {
             clearKeep(keep);
             keep[0] = true;

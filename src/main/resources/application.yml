@@ -2,7 +2,7 @@ spring:
   application:
     name: orbit
   datasource:
-    url: jdbc:postgresql://localhost:5432/orbit
+    url: jdbc:postgresql://hserver2:5432/orbit
     username: root
     password: '123'
     driver-class-name: org.postgresql.Driver
@@ -23,7 +23,7 @@ spring:
 security.roles.application-id-prefix: orbit
 
 server:
-  port: 8080
+  port: 8086
 
 jwt:
   public-key-path:
