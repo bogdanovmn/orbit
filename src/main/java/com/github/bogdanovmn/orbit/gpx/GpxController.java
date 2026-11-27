@@ -1,6 +1,6 @@
 package com.github.bogdanovmn.orbit.gpx;
 
-import com.github.bogdanovmn.orbit.infrastructure.security.CurrentUserId;
+import com.github.bogdanovmn.wapp.infrastructure.security.CurrentUserId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
